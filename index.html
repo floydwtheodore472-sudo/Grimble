@@ -5152,8 +5152,6 @@ function comicBoom(x,y,r){fxAdd('boom',x,y,r)}
 function drawFX(){if(!FXL.length)return;const dt=1/60;
  for(const f of FXL){f.t+=dt;const k=f.t/f.max;if(k>=1)continue;ctx.save();
   if(f.kind==='boom'){const R=f.r,pop=k<.18?k/.18:1,fade=k<.55?1:1-(k-.55)/.45;
-   // radius ring: thick black + white dash, exact blast size
-   ctx.globalAlpha=fade*.9;ctx.lineWidth=4;ctx.strokeStyle='#0b0710';ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#fff3b0';ctx.setLineDash([6,5]);ctx.lineDashOffset=-f.t*60;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.stroke();ctx.setLineDash([]);
    // halftone smoke dots
    ctx.globalAlpha=fade*.75;for(let i=0;i<26;i++){const a=i*2.399+f.seed,d=R*(.35+.6*((i*.37+f.seed)%1))*(.6+.5*k),s=(1-k)*6+2;ctx.fillStyle=i%3?'#2a2433':'#5a4a66';ctx.beginPath();ctx.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,s,0,6.283);ctx.fill()}
    // jagged starburst
