@@ -10300,6 +10300,15 @@ function decoModeDoors(root){root.querySelectorAll('.rmode').forEach(b=>{const k
  const go=v=>{want=v;if(!raf)raf=requestAnimationFrame(anim)};b.addEventListener('pointerenter',()=>go(.45));b.addEventListener('pointerleave',()=>go(0));b.addEventListener('focus',()=>go(.45));b.addEventListener('blur',()=>go(0))})}
 {const st=document.createElement('style');st.textContent=`.rmode canvas.rdc{width:120px!important;height:94px!important;border:0!important;background:none!important;display:block}.rmode canvas.rdc::before{display:none}.rmode:disabled canvas.rdc{filter:grayscale(.75) brightness(.7)}`;document.head.appendChild(st)}
 {const o=renderRush;renderRush=function(){const r=o.apply(this,arguments);try{decoModeDoors(rushEl)}catch(e){console.error(e)}return r}}
+/* ==== the elevator is always reachable: if walls or furniture box it in, it moves to the nearest spot you can walk to ==== */
+function liftReach(){const lp=room&&room.pickups&&room.pickups.find(p=>p.type==='sx'&&p.k==='r_lift');if(!lp||!P)return;
+ const walk=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!solid(x,y);const sx=Math.floor(P.x/T),sy=Math.floor(P.y/T);if(!walk(sx,sy))return;
+ const seen=new Uint8Array(W*H),q=[[sx,sy]];seen[sy*W+sx]=1;while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(walk(nx,ny)&&!seen[ny*W+nx]){seen[ny*W+nx]=1;q.push([nx,ny])}}}
+ const reach=(px,py)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(seen[y*W+x]&&hyp(x*T+16-px,y*T+16-py)<lp.r+P.r+2)return true;return false};
+ if(reach(lp.x,lp.y))return;
+ let best=null,bd=1e9;const ox=lp.x0??lp.x,oy=lp.y0??lp.y;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!seen[y*W+x])continue;const cx=x*T+16,cy=y*T+16,d=hyp(cx-ox,(cy-oy)*1.6);if(d<bd){bd=d;best=[cx,cy]}}
+ if(best){lp.x0=ox;lp.y0=oy;lp.x=best[0];lp.y=best[1]}}
+{const o=rushTick;rushTick=function(dt){o.apply(this,arguments);try{if(RUSH&&state==='play'&&!RUSH.lift){RUSH.lrT=(RUSH.lrT||0)-dt;if(RUSH.lrT<=0){RUSH.lrT=.5;liftReach()}}}catch(e){console.error(e)}}}
 
 /*<</rush>>*/
 /*<<fix>>*/
